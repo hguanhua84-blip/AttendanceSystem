@@ -39,11 +39,9 @@ bool CameraCapture::openCamera(){
     settings.setResolution(sizeList[0]);
     camera->setViewfinderSettings(settings);
 
-    //创建取景器并绑定
+    //创建取景器并绑定,camera画面输出到finder中
     finder=new QCameraViewfinder();
     camera->setViewfinder(finder);
-
-
 
     camera->start();
     isCameraOpen=true;

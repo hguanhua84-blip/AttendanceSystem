@@ -5,12 +5,23 @@ BaiduConfig::BaiduConfig(QObject *parent) : QObject(parent)
     tokenManager =new QNetworkAccessManager();
     faceDectectManager =new QNetworkAccessManager();
     faceSearchManager=new QNetworkAccessManager();
+    addFaceManager=new QNetworkAccessManager();
     loadConfig();
-    request_access_token();
+
+    //处理token,过期了就更新并赋值
+    if(isTokenExpired()){
+        request_access_token();
+        qDebug()<<"更新token";
+    }
+    else{
+        QSettings setting(iniPath,QSettings::IniFormat);
+        access_token=setting.value("token/access_token").toString();
+    }
 
     //信号处理
     connect(faceDectectManager,&QNetworkAccessManager::finished,this,&BaiduConfig::onFaceDectectReply);
-
+    connect(faceSearchManager,&QNetworkAccessManager::finished,this,&BaiduConfig::onFaceSearchReply);
+    connect(addFaceManager,&QNetworkAccessManager::finished,this,&BaiduConfig::onAddFaceReply);
     //信号处理
     connect(tokenManager, &QNetworkAccessManager::finished, this, [this](QNetworkReply *reply) {
         if (reply->error() == QNetworkReply::NoError) {
@@ -148,6 +159,8 @@ void BaiduConfig::request_faceSearch(){
     if(isTokenExpired()){
         request_access_token();
     }
+    //处理图片
+    ima=imageToString(image);
 
     QString url="https://aip.baidubce.com/rest/2.0/face/v3/search?access_token="+access_token;
 
@@ -161,9 +174,28 @@ void BaiduConfig::request_faceSearch(){
     };
 
     faceSearchManager->post(request,QJsonDocument(params).toJson());
+}
 
-
-
+void BaiduConfig::onFaceSearchReply(QNetworkReply *reply){
+    if(reply->error()==QNetworkReply::NoError){
+        QByteArray byte=reply->readAll();
+        qDebug()<<byte;
+        QJsonObject result={};
+        QJsonDocument doc=QJsonDocument::fromJson(byte);
+        if(doc.isObject()){
+               result=doc.object();
+               emit searchReady(result);
+               return;
+        }
+        else{
+            qDebug()<<"request_faceSearch返回json失败";
+            return;
+        }
+    }
+    else{
+        qDebug()<<"request_faceSearch请求失败 error: "<<reply->errorString();
+        return;
+    }
 }
 
 //判断token是否已经过期
@@ -186,4 +218,47 @@ bool BaiduConfig::isTokenExpired(){
     QDateTime expireDT=fetch_time.addSecs(expires_in);
 
     return QDateTime::currentDateTime() > expireDT;
+}
+
+void BaiduConfig::request_addFace(QString id,QString department){
+    if(isTokenExpired()){
+        request_access_token();
+    }
+
+    ima=imageToString(image);
+
+    QString url="https://aip.baidubce.com/rest/2.0/face/v3/faceset/user/add?access_token="+access_token;
+    QNetworkRequest request(url);
+    request.setRawHeader("Content-Type","application/json");
+    QJsonObject params{
+        {"image",ima},
+        {"image_type","BASE64"},
+        //后面用ui注入
+        {"group_id",department},
+        {"user_id",id}
+    };
+
+    addFaceManager->post(request,QJsonDocument(params).toJson());
+}
+
+void BaiduConfig::onAddFaceReply(QNetworkReply *reply){
+    if(reply->error()==QNetworkReply::NoError){
+        QByteArray byte=reply->readAll();
+        qDebug()<<"addFcace结果："<<byte;
+        QJsonObject result={};
+        QJsonDocument doc=QJsonDocument::fromJson(byte);
+        if(doc.isObject()){
+            result=doc.object();
+            emit addFaceReady(result);
+            return;
+        }
+        else{
+            qDebug()<<"request_addFace返回json失败";
+            return;
+        }
+    }
+    else{
+        qDebug()<<"request_addFace请求失败 error: "<<reply->errorString();
+        return;
+    }
 }

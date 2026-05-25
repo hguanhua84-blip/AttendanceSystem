@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "searchresultview.h"
+#include"register.h"
 #include<QVBoxLayout>
 #include<QMessageBox>
 MainWindow::MainWindow(QWidget *parent)
@@ -15,7 +17,7 @@ MainWindow::MainWindow(QWidget *parent)
     BaiduConfig::instance();
 
     connect(&BaiduConfig::instance(),&BaiduConfig::dectectReady,this,&MainWindow::onDectectReady);
-
+    connect(&BaiduConfig::instance(),&BaiduConfig::searchReady,this,&MainWindow::onSearchReady);
 }
 
 MainWindow::~MainWindow()
@@ -41,14 +43,14 @@ void MainWindow::on_pushButton_face_clicked()
         return;
     }
     BaiduConfig::instance().image=img;
+
+    //人脸信息查询
     BaiduConfig::instance().request_faceDectect();
 
+    //人脸搜索
+    BaiduConfig::instance().request_faceSearch();
 
-    // 弹窗显示
-    QMessageBox msgBox;
-    msgBox.setWindowTitle("识别截图");
-    msgBox.setIconPixmap(QPixmap::fromImage(img));
-    msgBox.exec();
+
 }
 
 void MainWindow::onDectectReady(QJsonObject json){
@@ -131,8 +133,50 @@ void MainWindow::onDectectReady(QJsonObject json){
 
 }
 
+void MainWindow::onSearchReady(QJsonObject json){
+    if(json.isEmpty()){
+        qDebug()<<"json为空";
+        return;
+    }
+
+    //定时关闭考勤结果窗口
+    SearchResultView *resultView=new SearchResultView(this);
+    //设置成【窗口模态】，主窗口点不了
+    resultView->setWindowModality(Qt::WindowModal);
+    //关闭时自动删除自己，杜绝内存泄漏
+    resultView->setAttribute(Qt::WA_DeleteOnClose);
+
+    QTimer::singleShot(8000, resultView, &QWidget::close);
+    //主线程阻塞前发出信号给resultview处理
+    connect(this,&MainWindow::handleSearchResult,resultView,&SearchResultView::onhandleSearchResult);
+
+
+    resultView->show();
+
+
+    emit handleSearchResult(BaiduConfig::instance().image,json);
+
+}
+
 void MainWindow::on_pushButton_add_clicked()
 {
+    cc->closeCamera();
+
+    Register *registerView=new Register(this);
+    //设置窗口为窗口状态
+    registerView->setWindowModality(Qt::WindowModal);
+    //关闭窗口时删除该指针
+    registerView->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(registerView,&QDialog::finished,this,[this](){
+        qDebug()<<"打开相机";
+
+        cc->openCamera();
+        setViewFinder();
+
+    });
+
+    registerView->show();
 
 }
 

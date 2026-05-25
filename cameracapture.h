@@ -29,10 +29,6 @@ public:
 
     QCameraViewfinder* getFinder();
 
-//    //提供截图功能
-//    void imageCapture();
-
-
 private:
     //枚举摄像头设备
     QList<QCameraInfo> enumCameraDevices();

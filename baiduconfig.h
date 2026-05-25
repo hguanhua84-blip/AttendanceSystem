@@ -43,6 +43,8 @@ public:
 
     void request_faceSearch();
 
+    void request_addFace(QString id,QString department);
+
 
 
 private:
@@ -53,6 +55,7 @@ private:
     QNetworkAccessManager *tokenManager; //令牌获取管理器
     QNetworkAccessManager *faceDectectManager; //人脸检测api管理器
     QNetworkAccessManager *faceSearchManager; //人脸搜索api管理器
+    QNetworkAccessManager *addFaceManager;
 
     //百度api配置参数
     const QString baiduUrl="https://aip.baidubce.com/oauth/2.0/token?";
@@ -67,13 +70,22 @@ private:
 
     void onFaceDectectReply(QNetworkReply *reply);
 
+    void onFaceSearchReply(QNetworkReply *reply);
+
+    void onAddFaceReply(QNetworkReply *reply);
+
     //判断token是否已经过期
     bool isTokenExpired();
 
     QString ima;//base64编码的图像数据
 
+
 signals:
     void dectectReady(QJsonObject result);
+
+    void searchReady(QJsonObject result);
+
+    void addFaceReady(QJsonObject result);
 
 
 };
