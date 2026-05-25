@@ -1,4 +1,4 @@
-QT       += core gui multimedia multimediawidgets
+QT       += core gui multimedia multimediawidgets sql
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -18,16 +18,30 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     baiduconfig.cpp \
     cameracapture.cpp \
+    dbmanager.cpp \
+    employeedao.cpp \
+    employeeentity.cpp \
+    employeeservice.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    register.cpp \
+    searchresultview.cpp
 
 HEADERS += \
     baiduconfig.h \
     cameracapture.h \
-    mainwindow.h
+    dbmanager.h \
+    employeedao.h \
+    employeeentity.h \
+    employeeservice.h \
+    mainwindow.h \
+    register.h \
+    searchresultview.h
 
 FORMS += \
-    mainwindow.ui
+    mainwindow.ui \
+    register.ui \
+    searchresultview.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

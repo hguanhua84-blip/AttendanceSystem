@@ -5,6 +5,7 @@
 #include "cameracapture.h"
 #include "baiduconfig.h"
 #include<QJsonObject>
+#include <QTimer>
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -29,9 +30,14 @@ private slots:
 
     void onDectectReady(QJsonObject json);
 
+    void onSearchReady(QJsonObject json);
+
 private:
     Ui::MainWindow *ui;
 
     CameraCapture *cc;
+
+signals:
+    void handleSearchResult(QImage image,QJsonObject result);
 };
 #endif // MAINWINDOW_H

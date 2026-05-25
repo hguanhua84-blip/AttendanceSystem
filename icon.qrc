@@ -3,5 +3,7 @@
         <file>add.png</file>
         <file>exit.png</file>
         <file>face.png</file>
+        <file>fail.png</file>
+        <file>success.png</file>
     </qresource>
 </RCC>
